@@ -4,7 +4,7 @@
 
 Naptic builds agentic systems that automate workflows, enhance decision-making, and scale impact — without losing the human touch.
 
-→ [synapticstack.ai](https://synapticstack.ai)
+→ [synapticstack.ai](https://naptic.ai)
 
 ## What lives here
 
@@ -12,7 +12,7 @@ Naptic builds agentic systems that automate workflows, enhance decision-making, 
 
 ## Get in touch
 
-- Website: [synapticstack.ai](https://synapticstack.ai)
+- Website: [synapticstack.ai](https://naptic.ai)
 - Innovation lab partnership: Carnegie Mellon University
 
 ---
