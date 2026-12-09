@@ -1142,8 +1142,9 @@ def test_v1_builder_cannot_sign_off_their_own_high_tier_work():
     assert "tier" in checks(v1run(ctx, opts), sc.VIOLATION)
 
 
-# NapticStacks/.github#15: the first signer may sign their own work only with a /cso evidence marker
-# (`<!-- sdlc:cso v1 --> <sha>` plus a link to the /cso run or report comment) in the same place the sign-off counts.
+# NapticStacks/.github#15: the first signer may sign their own work only with a /security-review evidence marker
+# (`<!-- sdlc:cso v1 --> <sha>` plus a link to the /security-review run or report comment) in the same place the
+# sign-off counts. /security-review replaced gstack /cso on 2026-12-08; the marker name is kept for compatibility.
 
 CSO_LINK = "https://github.com/NapticStacks/example/pull/42#issuecomment-1"
 REVIEWED = "3f9c2a7e1b4d6058a9c7e2f13b5d8a6c4e0f9b21"  # a plan or trunk SHA that exists in the repo

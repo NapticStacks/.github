@@ -9,6 +9,10 @@ moved.
   or authored when a valid `<!-- sdlc:cso v1 --> <full 40-char lowercase sha>` comment, linking the `/cso`
   report, sits in the same place as the sign-off. The full rule is in the workflows README ("What v3 adds").
   Later signers never sign their own work. Lower tiers, check ids and warn/block semantics are unchanged.
+- Docs (2026-12-08): the evidence behind `<!-- sdlc:cso v1 -->` is now a Claude Code `/security-review` run or
+  its report, which replaced gstack `/cso` in the Naptic SDLC. Prose only in the README, workflow and script
+  comments. The marker string, `CSO_*` names, regexes, findings and the `#what-v3-adds-sdlc-v1` anchor are
+  unchanged, so PRs that already carry the marker keep passing.
 
 ## sdlc-conformance-v3 (2026-10-15)
 
