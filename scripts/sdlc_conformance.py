@@ -604,8 +604,8 @@ def check_tier(repo, pr, ctx, opts, builders) -> list[Finding]:
                         f"High tier needs a comment with `{SECURITY_SIGNOFF_MARKER}` from: {who}. `{own_signer}` "
                         f"built or authored this PR, so that sign-off also needs a valid `{CSO_MARKER}` comment "
                         "in the same place, and none was found.",
-                        f"Run /cso and post, next to the sign-off on this PR, a comment starting "
-                        f"`{CSO_MARKER} {head}` with the /cso report link on the next line (on an issue, use the reviewed SHA; "
+                        f"Run /security-review and post, next to the sign-off on this PR, a comment starting "
+                        f"`{CSO_MARKER} {head}` with the /security-review report link on the next line (on an issue, use the reviewed SHA; "
                         f"rule: {CSO_SPEC}). "
                         f"Or ask a backup signer to sign. {rerun}")]
     who = ", ".join(sorted(allowed)) or "nobody (every signer built or authored this PR)"
@@ -686,7 +686,7 @@ def check_self_review(repo, pr, ctx, builder, kind) -> list[Finding]:
         return [Finding("self-review", level, f"The self-review marker isn't from the builder `{builder}`.",
                         "Only the builder of record's own marker counts.", fix)]
     return [Finding("self-review", level, "No self-review marker on this PR.",
-                    f"After /naptic-review (and /cso for medium and high) the builder posts a comment whose first "
+                    f"After /naptic-review (and /security-review for medium and high) the builder posts a comment whose first "
                     f"line is exactly `{SELF_REVIEW_MARKER} <full 40-char head sha>`. /closer does it through /sdlc-handoff, "
                     "which is being added in napticstack-skills 0.88.0.", fix)]
 
