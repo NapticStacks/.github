@@ -105,7 +105,9 @@ AT_LOGIN_RE = re.compile(r"(?<![\w@.])@(app/[\w-]+|[A-Za-z0-9](?:[A-Za-z0-9-]*[A
 BUILDER_PLACEHOLDERS = {"na", "n-a", "none", "tbd", "tba", "todo", "unknown", "nobody", "swarm"}
 SELF_REVIEW_MARKER = "<!-- sdlc:self-review v1 -->"
 SECURITY_SIGNOFF_MARKER = "<!-- sdlc:security-signoff v1 -->"
-# The /cso evidence marker (NapticStacks/.github#15): lets the first security signer sign their own work.
+# The security-review evidence marker (NapticStacks/.github#15): lets the first security signer sign their own work.
+# The evidence is a Claude Code /security-review run or report (it replaced gstack /cso on 2026-12-08); the marker
+# name `sdlc:cso v1` and the CSO_* names are kept from /cso for compatibility.
 CSO_MARKER = "<!-- sdlc:cso v1 -->"
 SHA_RE = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 
@@ -321,7 +323,7 @@ SHA40 = r"([0-9a-f]{40})"
 SELF_REVIEW_LINE_RE = re.compile(r"^" + re.escape(SELF_REVIEW_MARKER) + r"(?: " + SHA40 + r")?$")
 SIGNOFF_LINE_RE = re.compile(r"^" + re.escape(SECURITY_SIGNOFF_MARKER) + r"(?: " + SHA40 + r")?$")
 CSO_LINE_RE = re.compile(r"^" + re.escape(CSO_MARKER) + r" " + SHA40 + r"$")  # the SHA is required
-# The /cso marker rule's one full statement is the workflows README (CSO_SPEC). This is its link allowlist.
+# The security-review (sdlc:cso) marker rule's one full statement is the workflows README (CSO_SPEC). This is its link allowlist.
 CSO_SPEC = "https://github.com/NapticStacks/.github/blob/main/.github/workflows/README.md#what-v3-adds-sdlc-v1"
 CSO_LINK_RE = re.compile(
     r"(?<![\w.:/-])https://github\.com/(?i:NapticStacks)/[A-Za-z0-9._-]+/"
@@ -554,7 +556,7 @@ def check_tier(repo, pr, ctx, opts, builders) -> list[Finding]:
                         "This caller sets no `security_signers`, so no sign-off can count. High tier fails closed.",
                         "Set `security_signers:` in the repo's .github/workflows/sdlc.yml (Security Ops first, then the backup).")]
     # The first signer signs; a later one only when the first one built it. Nobody signs off their own work
-    # (neither the Builder line nor the PR author), except the first signer when a /cso evidence marker sits in
+    # (neither the Builder line nor the PR author), except the first signer when a /security-review evidence marker sits in
     # the same place as the sign-off (NapticStacks/.github#15).
     excluded = {b.lower() for b in builders} | {_login(pr)}
     first = signers[0]
@@ -564,7 +566,7 @@ def check_tier(repo, pr, ctx, opts, builders) -> list[Finding]:
     head = pr["head"]["sha"]
 
     def cso_in(comments, on_pr):
-        """Whether `comments` hold a valid /cso evidence marker. The rule is in the README (CSO_SPEC)."""
+        """Whether `comments` hold a valid /security-review evidence marker (sdlc:cso v1). The rule is in the README (CSO_SPEC)."""
         for c in comments:
             ok, sha, rest = marker_parts(c.get("body"), CSO_LINE_RE)
             if not (ok and _login(c) in signers and trusted_marker(c) and CSO_LINK_RE.search(rest)):
@@ -602,8 +604,8 @@ def check_tier(repo, pr, ctx, opts, builders) -> list[Finding]:
                         f"High tier needs a comment with `{SECURITY_SIGNOFF_MARKER}` from: {who}. `{own_signer}` "
                         f"built or authored this PR, so that sign-off also needs a valid `{CSO_MARKER}` comment "
                         "in the same place, and none was found.",
-                        f"Run /cso and post, next to the sign-off on this PR, a comment starting "
-                        f"`{CSO_MARKER} {head}` with the /cso report link on the next line (on an issue, use the reviewed SHA; "
+                        f"Run /security-review and post, next to the sign-off on this PR, a comment starting "
+                        f"`{CSO_MARKER} {head}` with the /security-review report link on the next line (on an issue, use the reviewed SHA; "
                         f"rule: {CSO_SPEC}). "
                         f"Or ask a backup signer to sign. {rerun}")]
     who = ", ".join(sorted(allowed)) or "nobody (every signer built or authored this PR)"
@@ -684,7 +686,7 @@ def check_self_review(repo, pr, ctx, builder, kind) -> list[Finding]:
         return [Finding("self-review", level, f"The self-review marker isn't from the builder `{builder}`.",
                         "Only the builder of record's own marker counts.", fix)]
     return [Finding("self-review", level, "No self-review marker on this PR.",
-                    f"After /naptic-review (and /cso for medium and high) the builder posts a comment whose first "
+                    f"After /naptic-review (and /security-review for medium and high) the builder posts a comment whose first "
                     f"line is exactly `{SELF_REVIEW_MARKER} <full 40-char head sha>`. /closer does it through /sdlc-handoff, "
                     "which is being added in napticstack-skills 0.88.0.", fix)]
 
@@ -1037,7 +1039,7 @@ def gather_v1(api: Api, ctx: dict) -> None:
 
 
 def commit_exists(api: Api, repo: str, sha: str) -> bool:
-    """Whether GitHub can resolve `sha` as a commit for `repo` (an issue-level /cso marker's reviewed SHA).
+    """Whether GitHub can resolve `sha` as a commit for `repo` (an issue-level sdlc:cso marker's reviewed SHA).
     That can include a commit that only lives in a fork in the same network; it is not proof the commit is on
     a branch of `repo`. 404 or 422 means no; any other failure is a checker error."""
     try:

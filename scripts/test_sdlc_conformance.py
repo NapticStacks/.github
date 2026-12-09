@@ -1142,8 +1142,9 @@ def test_v1_builder_cannot_sign_off_their_own_high_tier_work():
     assert "tier" in checks(v1run(ctx, opts), sc.VIOLATION)
 
 
-# NapticStacks/.github#15: the first signer may sign their own work only with a /cso evidence marker
-# (`<!-- sdlc:cso v1 --> <sha>` plus a link to the /cso run or report comment) in the same place the sign-off counts.
+# NapticStacks/.github#15: the first signer may sign their own work only with a /security-review evidence marker
+# (`<!-- sdlc:cso v1 --> <sha>` plus a link to the /security-review run or report comment) in the same place the
+# sign-off counts. /security-review replaced gstack /cso on 2026-12-08; the marker name is kept for compatibility.
 
 CSO_LINK = "https://github.com/NapticStacks/example/pull/42#issuecomment-1"
 REVIEWED = "3f9c2a7e1b4d6058a9c7e2f13b5d8a6c4e0f9b21"  # a plan or trunk SHA that exists in the repo
@@ -1199,7 +1200,8 @@ def test_cso_first_signer_as_pr_author_with_marker_passes():
 
 
 def test_cso_marker_posted_by_a_backup_signer_counts():
-    # Pinned: any security signer may post the /cso evidence (a backup running /cso is more independent, not less).
+    # Pinned: any security signer may post the /security-review evidence (a backup running /security-review is more
+    # independent, not less).
     ctx, opts = own_work(pr_comments=[cso(login=BACKUP_SIGNER), signoff(sha=HEAD)])
     assert tier_levels(ctx, opts) == []
 
@@ -1212,6 +1214,7 @@ def test_cso_own_work_without_marker_fails_with_a_hint_naming_the_marker():
     assert f"{sc.CSO_MARKER} {HEAD}" in f.fix  # the line to paste, with the full head so a copy works
     assert sc.CSO_SPEC in f.fix  # the README holds the full rule; the finding doesn't restate it
     assert sc.CSO_SPEC.endswith("README.md#what-v3-adds-sdlc-v1")
+    assert "/security-review" in f.fix and "/cso" not in f.fix  # gstack /cso is gone (2026-12-08)
     assert len(f.cause) < 300
 
 
@@ -1288,7 +1291,7 @@ def test_cso_issue_marker_needs_a_real_reviewed_sha(marker):
 
 
 @pytest.mark.parametrize("marker", [
-    cso(link=None),                                     # no link to the /cso run or report
+    cso(link=None),                                     # no link to the /security-review run or report
     cso(login="drive-by-user"),                         # not a security signer
     cso(edited_by_other=True),                          # someone else edited it
     cso(body=f"see report\n{sc.CSO_MARKER} {HEAD}\n{CSO_LINK}"),  # marker not on the first line
@@ -1470,6 +1473,8 @@ def test_v1_no_marker_fails_and_names_closer():
     for g in v1run(v1_ctx(comments=[])):
         assert "never merges" not in (g.cause + g.fix)
     assert "napticstack-skills 0.88.0" in f.cause
+    assert f.problem == "No self-review marker on this PR."
+    assert "/security-review for medium and high" in f.cause and "/cso" not in f.cause
 
 
 def test_v1_marker_on_an_older_head_is_stale():
