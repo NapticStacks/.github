@@ -9,6 +9,13 @@ moved.
   or authored when a valid `<!-- sdlc:cso v1 --> <full 40-char lowercase sha>` comment, linking the `/cso`
   report, sits in the same place as the sign-off. The full rule is in the workflows README ("What v3 adds").
   Later signers never sign their own work. Lower tiers, check ids and warn/block semantics are unchanged.
+- `/security-review` replaces `/cso` (2026-12-08): the evidence behind `<!-- sdlc:cso v1 -->` is now a Claude
+  Code `/security-review` report, which replaced gstack `/cso` in the Naptic SDLC. The `/cso` report named in the
+  #15 bullet above is that report now. The README says how to post it (a PR comment whose first line names the
+  head SHA reviewed and the base, which the marker links) and that the gate cannot verify the report covered the
+  head. Two finding texts now name `/security-review`: the `tier` fix hint and the `self-review` "No self-review
+  marker" cause. The marker string, `CSO_*` names, regexes, check ids, levels and the `#what-v3-adds-sdlc-v1`
+  anchor are unchanged, so PRs that already carry the marker keep passing.
 
 ## sdlc-conformance-v3 (2026-10-15)
 
